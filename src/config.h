@@ -5,7 +5,8 @@
 
 constexpr DeviceType DEVICE_TYPE = DeviceType::Sensor;
 
-#define MQTT_SERVER "192.168.0.118"
+// #define MQTT_SERVER "192.168.0.118" // PC
+#define MQTT_SERVER "172.20.10.2" // Laptop hotspot
 #define MQTT_PORT 8883
 
 #ifdef BACKEND_TLS
@@ -13,7 +14,8 @@ constexpr DeviceType DEVICE_TYPE = DeviceType::Sensor;
 #define BACKEND_PORT 443
 #define BACKEND_SCHEME "https"
 #else
-#define BACKEND_SERVER "192.168.0.118"
+// #define BACKEND_SERVER "192.168.0.118" // PC
+#define BACKEND_SERVER "172.20.10.2" // Laptop hotspot
 #define BACKEND_PORT 7070
 #define BACKEND_SCHEME "http"
 #endif
