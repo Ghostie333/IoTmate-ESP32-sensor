@@ -15,6 +15,7 @@ public:
 private:
     WiFiManager _wm;
     unsigned long _lastReconnectAttempt = 0;
+    String _portalPassword;
 
     void checkResetButtonOnBoot();
     bool connectToSavedWiFi(const String &ssid, const String &pass);

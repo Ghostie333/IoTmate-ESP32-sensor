@@ -11,20 +11,18 @@ Firmware czujnika DHT22 dla XIAO ESP32-C3. Urządzenie konfiguruje Wi-Fi przez p
 ## Portal konfiguracyjny
 
 - SSID: `IoTmate-Sensor`
-- Hasło: `iotmate-` + ostatnie 6 znaków adresu MAC (drukowane na porcie szeregowym)
-- Przycisk resetu Wi-Fi: GPIO10 do GND
+- Hasło: `iotmate-` + 6 ostatnich znaków MAC (wielkie litery); wyświetlane na porcie szeregowym podczas otwierania portalu
+- Przycisk resetu Wi-Fi: GPIO10 do GND; reset usuwa zapisane dane Wi-Fi i generuje nowy kod portalu
 
 ## Budowanie
 
-Dev (TLS bez weryfikacji certyfikatu, HTTP backend 7070):
+Dev (broker MQTT bez TLS na `192.168.0.118:1883`, API HTTP na `192.168.0.118:7070`):
 
 ```sh
 pio run
 pio run --target upload
 pio device monitor
 ```
-
-Prod (weryfikacja CA, HTTPS backend 443):
 
 ```sh
 pio run -e prod --target upload

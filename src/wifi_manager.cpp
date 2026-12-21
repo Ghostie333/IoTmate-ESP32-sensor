@@ -2,7 +2,6 @@
 #include <WiFiManager.h>
 #include <WiFi.h>
 #include <Arduino.h>
-#include <esp_system.h>
 #include "device_identity.h"
 
 void CustomWiFiManager::setupWiFi()
@@ -13,6 +12,9 @@ void CustomWiFiManager::setupWiFi()
     WiFi.setTxPower(WIFI_POWER_19_5dBm);
 
     checkResetButtonOnBoot();
+    const size_t macLength = DEVICE_ID.length();
+    const String macSuffix = macLength >= 6 ? DEVICE_ID.substring(macLength - 6) : DEVICE_ID;
+    _portalPassword = String(WIFI_PORTAL_PASSWORD_PREFIX) + macSuffix;
 
     _wm.setCaptivePortalEnable(true);
     _wm.setConnectTimeout(10);
@@ -93,14 +95,12 @@ bool CustomWiFiManager::tryConnectOnce(const String &ssid, const String &pass, u
 
 void CustomWiFiManager::startConfigPortalLoop()
 {
-    const String portalPassword = String(WIFI_PORTAL_PASSWORD_PREFIX) + DEVICE_ID.substring(6);
-
     while (true)
     {
         WiFi.softAPdisconnect(true);
-        Serial.printf("[WiFi] Config portal '%s' password: %s\n", WIFI_PORTAL_SSID, portalPassword.c_str());
+        Serial.printf("[WiFi] Config portal '%s' password: %s\n", WIFI_PORTAL_SSID, _portalPassword.c_str());
 
-        bool connected = _wm.startConfigPortal(WIFI_PORTAL_SSID, portalPassword.c_str());
+        bool connected = _wm.startConfigPortal(WIFI_PORTAL_SSID, _portalPassword.c_str());
 
         if (connected)
         {
@@ -119,28 +119,29 @@ void CustomWiFiManager::startConfigPortalLoop()
 void CustomWiFiManager::checkResetButtonOnBoot()
 {
     pinMode(RESET_PIN, INPUT_PULLUP);
-
-    delay(100);
-
-    bool held = (digitalRead(RESET_PIN) == LOW);
-    if (held)
+    if (digitalRead(RESET_PIN) != LOW)
     {
-        delay(80);
-        held = (digitalRead(RESET_PIN) == LOW);
+        return;
     }
 
-    if (held)
+    const unsigned long startedAt = millis();
+    while (digitalRead(RESET_PIN) == LOW && millis() - startedAt < WIFI_RESET_HOLD_MS)
     {
-        Serial.println("\n[SYSTEM] RESET_BUTTON LONG PRESS detected");
-        Serial.println("[SYSTEM] Cleaning Wi-Fi settings...");
-
-        _wm.resetSettings();
-
-        while (digitalRead(RESET_PIN) == LOW)
-        {
-            delay(50);
-        }
-
-        Serial.println("[SYSTEM] Settings cleared. Launching Captive Portal...");
+        delay(50);
     }
+
+    if (digitalRead(RESET_PIN) != LOW)
+    {
+        return;
+    }
+
+    Serial.println("\n[SYSTEM] Reset button held, clearing Wi-Fi settings.");
+    _wm.resetSettings();
+
+    while (digitalRead(RESET_PIN) == LOW)
+    {
+        delay(50);
+    }
+
+    Serial.println("[SYSTEM] Wi-Fi settings cleared.");
 }

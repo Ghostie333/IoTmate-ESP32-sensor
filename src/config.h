@@ -5,22 +5,22 @@
 
 constexpr DeviceType DEVICE_TYPE = DeviceType::Sensor;
 
-// #define MQTT_SERVER "192.168.0.118" // PC
-#define MQTT_SERVER "172.20.10.2" // Laptop hotspot
-#define MQTT_PORT 8883
-
 #ifdef BACKEND_TLS
-#define BACKEND_SERVER "192.168.0.118"
+#define MQTT_SERVER "mqtt.iotmate.date"
+#define MQTT_PORT 8883
+#define BACKEND_SERVER "api.iotmate.date"
 #define BACKEND_PORT 443
 #define BACKEND_SCHEME "https"
 #else
-// #define BACKEND_SERVER "192.168.0.118" // PC
-#define BACKEND_SERVER "172.20.10.2" // Laptop hotspot
+#define MQTT_SERVER "192.168.0.118"
+#define MQTT_PORT 1883
+#define BACKEND_SERVER "192.168.0.118"
 #define BACKEND_PORT 7070
 #define BACKEND_SCHEME "http"
 #endif
 
 #define RESET_PIN 10
+#define WIFI_RESET_HOLD_MS 2000
 
 #define DHT_PIN 0
 #define DHT_TYPE DHT22

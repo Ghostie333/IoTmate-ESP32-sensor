@@ -19,13 +19,13 @@ void setup()
     Serial.printf("[SYSTEM] Reset reason: %d\n", esp_reset_reason());
 
     generateDeviceId();
-    generateHardwareUniqueId();
 
     Serial.print("Device ID (MAC): ");
     Serial.println(DEVICE_ID);
 
     sensorMgr.begin();
     wifiMgr.setupWiFi();
+    generateHardwareUniqueId();
     mqttMgr.begin();
 }
 

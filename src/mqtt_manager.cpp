@@ -10,7 +10,11 @@
 #include "sensor_manager.h"
 
 MqttManager::MqttManager(SensorManager &sensorManager)
+#ifdef BACKEND_TLS
     : _mqttClient(_wifiClient), _sensorManager(sensorManager) {}
+#else
+    : _mqttClient(_mqttPlainClient), _sensorManager(sensorManager) {}
+#endif
 
 void MqttManager::begin()
 {
@@ -22,10 +26,8 @@ void MqttManager::begin()
     _mqttClient.setKeepAlive(MQTT_KEEPALIVE_SEC);
     _mqttClient.setSocketTimeout(MQTT_SOCKET_TIMEOUT_SEC);
 
-#ifndef MQTT_DEV_TLS
+#ifdef BACKEND_TLS
     _wifiClient.setCACert(ROOT_CA);
-#else
-    _wifiClient.setInsecure();
 #endif
 }
 

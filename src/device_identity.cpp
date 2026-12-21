@@ -6,6 +6,21 @@
 String DEVICE_ID = "";
 String HARDWARE_SECRET = "";
 
+static bool isValidHexSecret(const String &secret)
+{
+    if (secret.length() != 64)
+        return false;
+
+    for (size_t i = 0; i < secret.length(); i++)
+    {
+        const char value = secret[i];
+        if (!((value >= '0' && value <= '9') || (value >= 'a' && value <= 'f') || (value >= 'A' && value <= 'F')))
+            return false;
+    }
+
+    return true;
+}
+
 void generateDeviceId()
 {
     uint8_t mac[6];
@@ -51,10 +66,14 @@ void generateHardwareUniqueId()
 
     // If no secret in eFuse - generate and save in NVS
     Preferences prefs;
-    prefs.begin("device_sec", false);
+    if (!prefs.begin("device_sec", false))
+    {
+        Serial.println("[SECURITY] Failed to open secret storage.");
+        return;
+    }
 
     String saved = prefs.getString("secret", "");
-    if (saved.length() == 64)
+    if (isValidHexSecret(saved))
     {
         HARDWARE_SECRET = saved;
         Serial.println("[SECURITY] Secret from NVS (persistent).");
@@ -72,7 +91,14 @@ void generateHardwareUniqueId()
     hexSecret[64] = '\0';
 
     HARDWARE_SECRET = String(hexSecret);
-    prefs.putString("secret", HARDWARE_SECRET);
+    const size_t written = prefs.putString("secret", HARDWARE_SECRET);
     prefs.end();
+    if (written != HARDWARE_SECRET.length() + 1)
+    {
+        HARDWARE_SECRET = "";
+        Serial.println("[SECURITY] Failed to persist the generated secret.");
+        return;
+    }
+
     Serial.println("[SECURITY] Generated new random secret, saved to NVS.");
 }

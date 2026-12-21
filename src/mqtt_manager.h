@@ -30,6 +30,7 @@ private:
     };
 
     WiFiClientSecure _wifiClient;
+    WiFiClient _mqttPlainClient;
     WiFiClient _backendClient;
     PubSubClient _mqttClient;
     SensorManager &_sensorManager;
